@@ -45,7 +45,7 @@ volumes:
 ```
 
 
-![]( "Logo Title Text 1")
+![](https://github.com/matveyframe/Lesson_26/blob/main/task1_result.PNG "Logo Title Text 1")
 
 2) Написать скрипт, который обращается к CMDB API и выводит:
 <br> - список всех серверов;</br>
@@ -53,18 +53,64 @@ volumes:
 <br> - список серверов в заданном через аргумент состоянии (runnung/stopped/maintenance); </br>
 
  ```
+import requests
+
+url = "http://localhost:8080/api/servers"
+
+print("1 - All servers")
+print("2 - servers for a specific environment (dev/stage/prod)")
+print("3 - servers in the state specified via an argument (running/stopped/maintenance)")
+choice = input("Option: ")
+
+params = {}
+if choice == "2":
+    params["env"] = input("Environment: ")
+elif choice == "3":
+    params["status"] = input("State: ")
+
+response = requests.get(url, params=params)
+servers = response.json()
+
+for s in servers:
+    print(s["id"], s["hostname"], s["ip_address"], s["environment"], s["status"])
 
 ```
 
-![]( "Logo Title Text 1")
+![](https://github.com/matveyframe/Lesson_26/blob/main/task2_result.PNG "Logo Title Text 1")
 
 3) Написать скрипт, который обращается к CMDB API и добавляет или удаляет сервер
 
  ```
+import requests
 
+url = "http://localhost:8080/api/servers"
+
+action = input("Option: (add/delete): ")
+
+if action == "add":
+    server = {
+        "hostname": input("hostname: "),
+        "ip_address": input("ip: "),
+        "os": input("os: "),
+        "environment": input("environment (dev/stage/prod): "),
+        "status": input("status (running/stopped/maintenance): "),
+        "cpu": int(input("cpu: ")),
+        "ram": int(input("ram (MB): ")),
+        "group": input("team: "),
+    }
+    response = requests.post(url, json=server)
+    print(response.status_code, response.text)
+
+elif action == "delete":
+    server_id = input("Server id: ")
+    response = requests.delete(url + "/" + server_id)
+    print(response.status_code, response.text)
+
+else:
+    print("Failed")
 ```
 
-![]( "Logo Title Text 1")
+![](https://github.com/matveyframe/Lesson_26/blob/main/task3_result.PNG "Logo Title Text 1")
 
 
 
